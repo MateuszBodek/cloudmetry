@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -61,8 +62,8 @@ def render_thermal_tab(row: pd.Series, telemetry: pd.DataFrame) -> None:
                     )
                 )
         if figure.data:
-            figure.add_hline(y=85, line_dash="dash", annotation_text="CLT 85°C")
-            figure.add_hline(y=82, line_dash="dot", annotation_text="Olej 82°C")
+            figure.add_hline(y=85, line_dash="dash", line_color="grey", annotation_text="CLT 85°C")
+            figure.add_hline(y=82, line_dash="dot", line_color="darkgrey", annotation_text="Olej 82°C")
             figure.update_layout(
                 title="Temperatury i progi robocze",
                 xaxis_title="Czas przejazdu (s)",

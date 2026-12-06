@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 from __future__ import annotations
 
 import sys
@@ -18,6 +19,7 @@ from dashboard.historical.overview import render_vehicle_overview  # noqa: E402
 from dashboard.historical.vehicles import render_vehicle_landing  # noqa: E402
 from dashboard.live_view.page import render_live_view  # noqa: E402
 from dashboard.ui import format_value as _format  # noqa: E402, F401
+from dashboard.ui import navigate_to_drive_list  # noqa: E402
 from dashboard.ui import route_figure as _route_figure  # noqa: E402, F401
 
 st.set_page_config(
@@ -39,6 +41,15 @@ def main() -> None:
     code_table = load_error_codes()
     if drives.empty:
         st.warning("Tabela fct_drive_summary nie zawiera jeszcze przejazdów.")
+        st.radio(
+            "Tryb pracy",
+            ["Analiza Historyczna", "Podgląd na żywo"],
+            horizontal=True,
+            key="workspace_mode",
+        )
+        if st.session_state["workspace_mode"] == "Podgląd na żywo":
+            render_live_view()
+            return
         st.stop()
     if "vehicle_id" not in drives.columns:
         st.error("Brak wymaganej kolumny vehicle_id w fct_drive_summary.")
@@ -84,6 +95,7 @@ def main() -> None:
                 "Sekcja",
                 ["Podsumowanie pojazdu", "Moje Przejazdy"],
                 key="section_nav",
+                on_change=navigate_to_drive_list,
             )
 
     selected_vehicle_id = st.session_state.get("selected_vehicle_id")
@@ -102,7 +114,7 @@ def main() -> None:
         key="workspace_mode",
     )
     if st.session_state["workspace_mode"] == "Podgląd na żywo":
-        render_live_view()
+        render_live_view(str(selected_vehicle_id))
         return
 
     if st.session_state["section_nav"] == "Moje Przejazdy":

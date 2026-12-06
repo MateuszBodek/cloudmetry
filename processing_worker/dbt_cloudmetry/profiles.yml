@@ -12,7 +12,7 @@ cloudmetry:
         - type: s3
           key_id: "{{ env_var('AWS_ACCESS_KEY_ID', 'cloudmetry-local-access') }}"
           secret: "{{ env_var('AWS_SECRET_ACCESS_KEY', 'cloudmetry-local-secret-key-change-this') }}"
-          region: "{{ env_var('AWS_REGION', 'us-east-1') }}"
+          region: "{{ env_var('AWS_REGION', 'eu-central-1') }}"
           endpoint: "{{ env_var('S3_ENDPOINT', 'http://localhost:8333') | replace('https://', '') | replace('http://', '') }}"
           url_style: path
           use_ssl: false

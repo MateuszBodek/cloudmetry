@@ -8,7 +8,7 @@ CREATE OR REPLACE SECRET seaweedfs (
     TYPE S3,
     KEY_ID 'cloudmetry-local-access',
     SECRET 'cloudmetry-local-secret-key-change-this',
-    REGION 'us-east-1',
+    REGION 'eu-central-1',
     ENDPOINT 'localhost:8333',
     URL_STYLE 'path',
     USE_SSL false

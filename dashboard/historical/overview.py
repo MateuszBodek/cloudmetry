@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -140,6 +141,29 @@ def render_vehicle_overview(
             ("Zużyte paliwo", total_fuel, "L", ""),
         ]
     )
+
+    st.subheader("Rozgrzewanie silnika")
+    warmup_help = (
+        "Średnia z przejazdów z dostępnym pomiarem. "
+        "Silnik rozgrzany na początku przejazdu ma wartość 0."
+    )
+    warmup_metrics = []
+    for label, field, unit in (
+        ("Średni czas do 85°C płynu", "time_to_clt_85c_s", "s"),
+        ("Średni dystans do 85°C płynu", "distance_to_clt_85c_km", "km"),
+        ("Średni czas do 82°C oleju", "time_to_oil_82c_s", "s"),
+        ("Średni dystans do 82°C oleju", "distance_to_oil_82c_km", "km"),
+    ):
+        average = (
+            pd.to_numeric(drives[field], errors="coerce").mean()
+            if field in drives
+            else None
+        )
+        if unit == "s":
+            average = format_drive_duration(average)
+            unit = ""
+        warmup_metrics.append((label, average, unit, warmup_help))
+    metric_group(warmup_metrics)
 
     st.subheader("Rekordy przeciążeń i czasy przyspieszenia")
     acceleration_g = (

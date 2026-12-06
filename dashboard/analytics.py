@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 from __future__ import annotations
 
 import math

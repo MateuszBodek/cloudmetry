@@ -19,7 +19,10 @@ WITH drives AS (
         vehicle_id,
         drive_id,
         AVG(ambient_air_density_kg_m3) AS fallback_air_density_kg_m3,
-        AVG(NULLIF(baro_pressure, 0)) AS fallback_baro_kpa
+        AVG(NULLIF(baro_pressure, 0)) AS fallback_baro_kpa,
+        COUNT(*) FILTER (
+            WHERE is_weather_fresh AND weather_temp_c IS NOT NULL
+        ) * 100.0 / NULLIF(COUNT(*), 0) AS weather_data_coverage_pct
     FROM delta_scan('{{ var("gold_telemetry_uri") }}')
     GROUP BY vehicle_id, drive_id
 ),
@@ -55,6 +58,8 @@ SELECT
     md5(drives.vehicle_id || '|' || drives.drive_id) AS weather_key,
     drives.vehicle_id,
     drives.drive_id,
+    COALESCE(drives.weather_data_coverage_pct >= 80.0, FALSE)
+        AS has_reliable_weather_data_flag,
     CASE
         WHEN ambient_temp_c IS NULL THEN 'Unknown'
         WHEN ambient_temp_c < 10 THEN 'Cold (<10 C)'

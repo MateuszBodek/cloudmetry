@@ -1,1 +1,1 @@
-"""Single-drive analysis tabs."""
+"""Single-drive analysis tabs"""

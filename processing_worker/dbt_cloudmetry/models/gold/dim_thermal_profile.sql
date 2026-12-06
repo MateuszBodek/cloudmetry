@@ -134,6 +134,11 @@ SELECT
     md5(vehicle_id || '|' || drive_id) AS thermal_profile_key,
     vehicle_id,
     drive_id,
+    low_oil_pressure_damage_risk_flag,
+    COALESCE(start_clt_c >= 85, FALSE) AS started_warm_clt_85c_flag,
+    COALESCE(start_oil_temp_c >= 82, FALSE) AS started_warm_oil_82c_flag,
+    COALESCE(max_clt_c >= 85, FALSE) AS reached_clt_85c_flag,
+    COALESCE(max_oil_temp_c >= 82, FALSE) AS reached_oil_82c_flag,
     CASE
         WHEN start_clt_c >= 85 AND start_oil_temp_c >= 82
             THEN 'Started Pre-Warmed (CLT>=85C & Oil>=82C)'

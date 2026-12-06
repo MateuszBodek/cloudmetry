@@ -1,1 +1,1 @@
-"""CloudMetry Gold Layer dashboard."""
+"""CloudMetry Gold Layer dashboard"""

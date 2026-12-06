@@ -1,5 +1,7 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 from __future__ import annotations
 
+from pathlib import Path
 from urllib.parse import urlparse
 
 import duckdb
@@ -7,6 +9,14 @@ import pandas as pd
 import streamlit as st
 
 from processing_worker.src.config import Settings, create_duckdb_connection
+
+ERROR_CODES_SEED_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "processing_worker"
+    / "dbt_cloudmetry"
+    / "seeds"
+    / "rusefi_error_codes.csv"
+)
 
 
 @st.cache_resource(show_spinner="Łączenie z lakehouse…")
@@ -42,23 +52,31 @@ def load_drive_summaries() -> pd.DataFrame:
             dm.time_of_day_bucket,
             dm.trip_duration_category,
             dm.speed_telemetry_mode,
+            dm.is_repark_or_micro_trip_flag,
+            dm.is_valid_analytical_drive_flag,
             df.consumption_band,
             df.driving_style_category,
             df.afr_tuning_health_band,
-            dw.boost_weather_class,
-            dw.ambient_temp_band,
-            dw.baro_pressure_band,
-            dw.precipitation_status,
-            dw.wind_intensity_band,
-            dt.warmup_driving_style_category,
-            dt.thermal_completion_status,
-            dt.intake_heat_soak_regime,
-            dt.oil_pressure_health_status
+            wc.boost_weather_class,
+            wc.ambient_temp_band,
+            wc.baro_pressure_band,
+            wc.precipitation_status,
+            wc.wind_intensity_band,
+            tp.warmup_driving_style_category,
+            tp.thermal_completion_status,
+            tp.intake_heat_soak_regime,
+            tp.oil_pressure_health_status,
+            tp.low_oil_pressure_damage_risk_flag,
+            tp.started_warm_clt_85c_flag,
+            tp.started_warm_oil_82c_flag,
+            tp.reached_clt_85c_flag,
+            tp.reached_oil_82c_flag,
+            wc.has_reliable_weather_data_flag
         FROM delta_scan(?) AS f
         LEFT JOIN delta_scan(?) AS dm USING (vehicle_id, drive_id)
         LEFT JOIN delta_scan(?) AS df USING (vehicle_id, drive_id)
-        LEFT JOIN delta_scan(?) AS dt USING (vehicle_id, drive_id)
-        LEFT JOIN delta_scan(?) AS dw USING (vehicle_id, drive_id)
+        LEFT JOIN delta_scan(?) AS tp USING (vehicle_id, drive_id)
+        LEFT JOIN delta_scan(?) AS wc USING (vehicle_id, drive_id)
     """
     return (
         get_connection()
@@ -84,6 +102,44 @@ def load_vehicle_telemetry(vehicle_id: str) -> pd.DataFrame:
         FROM delta_scan(?)
         WHERE vehicle_id = ?
         ORDER BY drive_id, elapsed_drive_time_s
+    """
+    return get_connection().execute(query, [uri, vehicle_id]).fetchdf()
+
+
+@st.cache_data(show_spinner="Liczenie ostrzeżeń pojazdu…", ttl=300)
+def load_vehicle_warning_counts(vehicle_id: str) -> pd.DataFrame:
+    uri = Settings().gold_table
+    query = """
+        WITH warning_steps AS (
+            SELECT
+                drive_id,
+                warning_last,
+                warning_counter,
+                LAST_VALUE(warning_last IGNORE NULLS) OVER (
+                    PARTITION BY drive_id
+                    ORDER BY sampled_at, source_time_s
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                ) AS previous_warning_code,
+                LAST_VALUE(warning_counter IGNORE NULLS) OVER (
+                    PARTITION BY drive_id
+                    ORDER BY sampled_at, source_time_s
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                ) AS previous_warning_count
+            FROM delta_scan(?)
+            WHERE vehicle_id = ?
+        )
+        SELECT
+            drive_id,
+            COUNT(*) FILTER (
+                WHERE warning_last > 0
+                  AND (
+                      previous_warning_code IS NULL
+                      OR warning_last <> previous_warning_code
+                      OR warning_counter > previous_warning_count
+                  )
+            ) AS total_warnings_delta
+        FROM warning_steps
+        GROUP BY drive_id
     """
     return get_connection().execute(query, [uri, vehicle_id]).fetchdf()
 
@@ -121,5 +177,4 @@ def load_drive_route(vehicle_id: str, drive_id: str) -> pd.DataFrame:
 
 @st.cache_data(show_spinner="Wczytywanie słownika kodów…", ttl=300)
 def load_error_codes() -> pd.DataFrame:
-    uri = Settings().gold_dim_rusefi_error_code_table
-    return get_connection().execute("SELECT * FROM delta_scan(?)", [uri]).fetchdf()
+    return pd.read_csv(ERROR_CODES_SEED_PATH)

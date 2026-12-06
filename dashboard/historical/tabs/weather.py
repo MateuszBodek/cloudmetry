@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 
 from dashboard.ui import chart_info, field_table, line_chart

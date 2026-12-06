@@ -121,11 +121,8 @@ freshness AS (
             AS is_telemetry_fresh,
         COALESCE(gps_sample_age_ms BETWEEN 0 AND 2000, FALSE)
             AS is_gps_fresh,
-        COALESCE(
-            ABS(weather_sample_age_seconds) <= 7200
-                OR weather_temp_c IS NOT NULL,
-            FALSE
-        ) AS is_weather_fresh
+        COALESCE(ABS(weather_sample_age_seconds) <= 7200, FALSE)
+            AS is_weather_fresh
     FROM aged
 ),
 cleaned AS (

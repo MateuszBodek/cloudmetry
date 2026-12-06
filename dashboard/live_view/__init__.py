@@ -1,1 +1,1 @@
-"""Live telemetry view."""
+"""Live telemetry view"""

@@ -24,7 +24,7 @@ class Settings:
         self.secret_key = os.getenv(
             "AWS_SECRET_ACCESS_KEY", "cloudmetry-local-secret-key-change-this"
         )
-        self.region = os.getenv("AWS_REGION", "us-east-1")
+        self.region = os.getenv("AWS_REGION", "eu-central-1")
         self.bronze_glob = os.getenv(
             "BRONZE_GLOB", "s3://bronze/telemetry/**/*.parquet"
         )

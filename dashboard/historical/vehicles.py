@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 import streamlit as st
 
@@ -20,7 +21,7 @@ def _render_vehicle_card(vehicle_id: str, drives: pd.DataFrame, index: int) -> N
         st.subheader(f"🚘 {vehicle_id}")
         metric_group(
             [
-                ("Przejazdy", len(vehicle_drives), "", ""),
+                ("Przejazdy", str(len(vehicle_drives)), "", ""),
                 ("Dystans łączny", total_distance, "km", ""),
                 ("Ostatnia aktywność", last_active, "", ""),
             ]

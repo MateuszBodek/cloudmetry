@@ -10,3 +10,10 @@ wheels/
 .venv
 
 logs/
+
+# Persistent simulator MQTT queue and SQLite sidecar files
+car_simulator/data/edge_buffer.sqlite3*
+
+# Large simulator recordings are kept locally, outside Git
+car_simulator/data/3/test_log_3.csv
+car_simulator/data/4/test_log_4.csv

@@ -587,3 +587,549 @@
 1793739042: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:43370] disconnected: connection closed by client.
 1793739042: mosquitto version 2.1.2 terminating
 1793739042: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1793875943: mosquitto version 2.1.2 starting
+1793875943: Config loaded from /mosquitto/config/mosquitto.conf.
+1793875943: Bridge support available.
+1793875943: Persistence support available.
+1793875943: TLS support available.
+1793875943: TLS-PSK support available.
+1793875943: Websockets support available.
+1793875943: Opening ipv4 listen socket on port 1883.
+1793875943: Opening ipv4 listen socket on port 9001.
+1793875943: mosquitto version 2.1.2 running
+1793875948: New connection from 172.18.0.7:36002 on port 1883.
+1793875948: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1793875948: New client connected from 172.18.0.7:36002 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1793877744: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1793879418: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:36002] disconnected: connection closed by client.
+1793879420: mosquitto version 2.1.2 terminating
+1793879420: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794086988: mosquitto version 2.1.2 starting
+1794086988: Config loaded from /mosquitto/config/mosquitto.conf.
+1794086988: Bridge support available.
+1794086988: Persistence support available.
+1794086988: TLS support available.
+1794086988: TLS-PSK support available.
+1794086988: Websockets support available.
+1794086988: Opening ipv4 listen socket on port 1883.
+1794086988: Opening ipv4 listen socket on port 9001.
+1794086988: mosquitto version 2.1.2 running
+1794086990: New connection from 172.18.0.6:45708 on port 1883.
+1794086990: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794086990: New client connected from 172.18.0.6:45708 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794088788: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794090589: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794092390: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794094190: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794095788: New connection from 172.18.0.1:35814 on port 1883.
+1794095788: New client connected from 172.18.0.1:35814 as cloudmetry-live-cd97d8670c9d (p4, c1, k60).
+1794095790: Client cloudmetry-live-cd97d8670c9d [172.18.0.1:35814] disconnected: connection closed by client.
+1794095991: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794096105: New connection from 172.18.0.1:52594 on port 1883.
+1794096105: New client connected from 172.18.0.1:52594 as cloudmetry-live-926494ed8921 (p4, c1, k60).
+1794096832: Client cloudmetry-live-926494ed8921 [172.18.0.1:52594] disconnected: connection closed by client.
+1794096838: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:45708] disconnected: connection closed by client.
+1794096839: mosquitto version 2.1.2 terminating
+1794096839: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794164964: mosquitto version 2.1.2 starting
+1794164964: Config loaded from /mosquitto/config/mosquitto.conf.
+1794164964: Bridge support available.
+1794164964: Persistence support available.
+1794164964: TLS support available.
+1794164964: TLS-PSK support available.
+1794164964: Websockets support available.
+1794164964: Opening ipv4 listen socket on port 1883.
+1794164964: Opening ipv4 listen socket on port 9001.
+1794164964: mosquitto version 2.1.2 running
+1794164969: New connection from 172.18.0.6:59592 on port 1883.
+1794164969: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794164969: New client connected from 172.18.0.6:59592 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794165107: New connection from 172.18.0.1:50278 on port 1883.
+1794165107: New client connected from 172.18.0.1:50278 as cloudmetry-live-86918d0081fc (p4, c1, k60).
+1794165471: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:59592] disconnected: connection closed by client.
+1794165471: mosquitto version 2.1.2 terminating
+1794165471: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794165481: mosquitto version 2.1.2 starting
+1794165481: Config loaded from /mosquitto/config/mosquitto.conf.
+1794165481: Bridge support available.
+1794165481: Persistence support available.
+1794165481: TLS support available.
+1794165481: TLS-PSK support available.
+1794165481: Websockets support available.
+1794165481: Opening ipv4 listen socket on port 1883.
+1794165481: Opening ipv4 listen socket on port 9001.
+1794165481: mosquitto version 2.1.2 running
+1794165483: New connection from 172.18.0.1:33030 on port 1883.
+1794165483: New client connected from 172.18.0.1:33030 as cloudmetry-live-86918d0081fc (p4, c1, k60).
+1794165486: New connection from 172.18.0.6:60250 on port 1883.
+1794165486: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794165486: New client connected from 172.18.0.6:60250 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794167282: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794169083: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794169987: New connection from 172.18.0.1:38088 on port 1883.
+1794169987: New client connected from 172.18.0.1:38088 as auto-DE70DF24-4CAF-9E49-A88A-8F7569D6E00E (p4, c1, k60).
+1794169988: Client auto-DE70DF24-4CAF-9E49-A88A-8F7569D6E00E [172.18.0.1:38088] disconnected.
+1794170576: New connection from 172.18.0.1:42720 on port 1883.
+1794170576: New client connected from 172.18.0.1:42720 as auto-E5DC7E6F-8B39-ADEF-219D-EE95017D9A6A (p4, c1, k60).
+1794170576: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1794170576: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1794170884: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794171051: Client cloudmetry-live-86918d0081fc [172.18.0.1:33030] disconnected: connection closed by client.
+1794171071: New connection from 172.18.0.1:43674 on port 1883.
+1794171071: New client connected from 172.18.0.1:43674 as cloudmetry-live-eb8b34a37d95 (p4, c1, k60).
+1794172684: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794173241: Client auto-E5DC7E6F-8B39-ADEF-219D-EE95017D9A6A [172.18.0.1:42720] disconnected.
+1794174485: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794176286: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794178087: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794191357: Client cloudmetry-live-eb8b34a37d95 [172.18.0.1:43674] disconnected: connection closed by client.
+1794191362: New connection from 172.18.0.1:58204 on port 1883.
+1794191362: New client connected from 172.18.0.1:58204 as cloudmetry-live-eb8b34a37d95 (p4, c1, k60).
+1794250482: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:60250] disconnected: connection closed by client.
+1794250507: mosquitto version 2.1.2 terminating
+1794250507: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794665823: mosquitto version 2.1.2 starting
+1794665823: Config loaded from /mosquitto/config/mosquitto.conf.
+1794665823: Bridge support available.
+1794665823: Persistence support available.
+1794665823: TLS support available.
+1794665823: TLS-PSK support available.
+1794665823: Websockets support available.
+1794665823: Opening ipv4 listen socket on port 1883.
+1794665823: Opening ipv4 listen socket on port 9001.
+1794665823: mosquitto version 2.1.2 running
+1794665829: New connection from 172.18.0.7:51726 on port 1883.
+1794665829: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794665829: New client connected from 172.18.0.7:51726 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794666008: New connection from 172.18.0.1:41406 on port 1883.
+1794666008: New client connected from 172.18.0.1:41406 as cloudmetry-live-e18d6ace98e1 (p4, c1, k60).
+1794668304: Client cloudmetry-live-e18d6ace98e1 [172.18.0.1:41406] disconnected: connection closed by client.
+1794668320: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:51726] disconnected: connection closed by client.
+1794668325: mosquitto version 2.1.2 terminating
+1794668325: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794770705: mosquitto version 2.1.2 starting
+1794770705: Config loaded from /mosquitto/config/mosquitto.conf.
+1794770705: Bridge support available.
+1794770705: Persistence support available.
+1794770705: TLS support available.
+1794770705: TLS-PSK support available.
+1794770705: Websockets support available.
+1794770705: Opening ipv4 listen socket on port 1883.
+1794770705: Opening ipv4 listen socket on port 9001.
+1794770705: mosquitto version 2.1.2 running
+1794770715: New connection from 172.18.0.6:60428 on port 1883.
+1794770715: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794770715: New client connected from 172.18.0.6:60428 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794771807: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:60428] disconnected: connection closed by client.
+1794771809: mosquitto version 2.1.2 terminating
+1794771809: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794771827: mosquitto version 2.1.2 starting
+1794771827: Config loaded from /mosquitto/config/mosquitto.conf.
+1794771827: Bridge support available.
+1794771827: Persistence support available.
+1794771827: TLS support available.
+1794771827: TLS-PSK support available.
+1794771827: Websockets support available.
+1794771827: Opening ipv4 listen socket on port 1883.
+1794771827: Opening ipv4 listen socket on port 9001.
+1794771827: mosquitto version 2.1.2 running
+1794771832: New connection from 172.18.0.6:36908 on port 1883.
+1794771832: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794771832: New client connected from 172.18.0.6:36908 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794772425: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:36908] disconnected: connection closed by client.
+1794772426: mosquitto version 2.1.2 terminating
+1794772426: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794776213: mosquitto version 2.1.2 starting
+1794776213: Config loaded from /mosquitto/config/mosquitto.conf.
+1794776213: Bridge support available.
+1794776213: Persistence support available.
+1794776213: TLS support available.
+1794776213: TLS-PSK support available.
+1794776213: Websockets support available.
+1794776213: Opening ipv4 listen socket on port 1883.
+1794776213: Opening ipv4 listen socket on port 9001.
+1794776213: mosquitto version 2.1.2 running
+1794776219: New connection from 172.18.0.8:41924 on port 1883.
+1794776219: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794776219: New client connected from 172.18.0.8:41924 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794776776: New connection from 172.18.0.1:60122 on port 1883.
+1794776776: New client connected from 172.18.0.1:60122 as cloudmetry-live-9be574975aeb (p4, c1, k60).
+1794778014: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794778167: mosquitto version 2.1.2 terminating
+1794778167: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794778198: mosquitto version 2.1.2 starting
+1794778198: Config loaded from /mosquitto/config/mosquitto.conf.
+1794778198: Bridge support available.
+1794778198: Persistence support available.
+1794778198: TLS support available.
+1794778198: TLS-PSK support available.
+1794778198: Websockets support available.
+1794778198: Opening ipv4 listen socket on port 1883.
+1794778198: Opening ipv4 listen socket on port 9001.
+1794778198: mosquitto version 2.1.2 running
+1794778199: New connection from 172.18.0.8:48610 on port 1883.
+1794778199: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794778199: New client connected from 172.18.0.8:48610 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794778207: New connection from 172.18.0.1:49932 on port 1883.
+1794778207: New client connected from 172.18.0.1:49932 as cloudmetry-live-9be574975aeb (p4, c1, k60).
+1794820499: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794821754: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.8:48610] disconnected: connection closed by client.
+1794821755: mosquitto version 2.1.2 terminating
+1794821755: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794823992: mosquitto version 2.1.2 starting
+1794823992: Config loaded from /mosquitto/config/mosquitto.conf.
+1794823992: Bridge support available.
+1794823992: Persistence support available.
+1794823992: TLS support available.
+1794823992: TLS-PSK support available.
+1794823992: Websockets support available.
+1794823992: Opening ipv4 listen socket on port 1883.
+1794823992: Opening ipv4 listen socket on port 9001.
+1794823992: mosquitto version 2.1.2 running
+1794823999: New connection from 172.18.0.6:52738 on port 1883.
+1794823999: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794823999: New client connected from 172.18.0.6:52738 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794825560: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:52738] disconnected: connection closed by client.
+1794825561: mosquitto version 2.1.2 terminating
+1794825561: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794829363: mosquitto version 2.1.2 starting
+1794829363: Config loaded from /mosquitto/config/mosquitto.conf.
+1794829363: Bridge support available.
+1794829363: Persistence support available.
+1794829363: TLS support available.
+1794829363: TLS-PSK support available.
+1794829363: Websockets support available.
+1794829363: Opening ipv4 listen socket on port 1883.
+1794829363: Opening ipv4 listen socket on port 9001.
+1794829363: mosquitto version 2.1.2 running
+1794829370: New connection from 172.18.0.8:37288 on port 1883.
+1794829370: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794829370: New client connected from 172.18.0.8:37288 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794829480: New connection from 172.18.0.1:57828 on port 1883.
+1794829480: New client connected from 172.18.0.1:57828 as cloudmetry-live-52cc0e58ff52 (p4, c1, k60).
+1794830501: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.8:37288] disconnected: connection closed by client.
+1794830503: mosquitto version 2.1.2 terminating
+1794830503: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794917203: mosquitto version 2.1.2 starting
+1794917203: Config loaded from /mosquitto/config/mosquitto.conf.
+1794917203: Bridge support available.
+1794917203: Persistence support available.
+1794917203: TLS support available.
+1794917203: TLS-PSK support available.
+1794917203: Websockets support available.
+1794917203: Opening ipv4 listen socket on port 1883.
+1794917203: Opening ipv4 listen socket on port 9001.
+1794917203: mosquitto version 2.1.2 running
+1794917209: New connection from 172.18.0.7:49932 on port 1883.
+1794917209: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1794917209: New client connected from 172.18.0.7:49932 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1794918920: New connection from 172.18.0.1:49998 on port 1883.
+1794918920: New client connected from 172.18.0.1:49998 as cloudmetry-live-1629ea1142a2 (p4, c1, k60).
+1794919003: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1794938644: Client cloudmetry-live-1629ea1142a2 [172.18.0.1:49998] disconnected: connection closed by client.
+1794938666: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:49932] disconnected.
+1794938672: mosquitto version 2.1.2 terminating
+1794938672: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795562784: mosquitto version 2.1.2 starting
+1795562784: Config loaded from /mosquitto/config/mosquitto.conf.
+1795562784: Bridge support available.
+1795562784: Persistence support available.
+1795562784: TLS support available.
+1795562784: TLS-PSK support available.
+1795562784: Websockets support available.
+1795562784: Opening ipv4 listen socket on port 1883.
+1795562784: Opening ipv4 listen socket on port 9001.
+1795562784: mosquitto version 2.1.2 running
+1795562789: New connection from 172.18.0.8:56528 on port 1883.
+1795562789: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795562789: New client connected from 172.18.0.8:56528 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795563925: New connection from 172.18.0.1:56990 on port 1883.
+1795563925: New client connected from 172.18.0.1:56990 as cloudmetry-live-de478067947c (p4, c1, k60).
+1795564585: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795564823: New connection from 172.18.0.1:44946 on port 1883.
+1795564823: New client connected from 172.18.0.1:44946 as auto-C074D167-71C4-C7C1-15C0-A6E50F665B20 (p4, c1, k60).
+1795564824: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795564824: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795564869: Client auto-C074D167-71C4-C7C1-15C0-A6E50F665B20 [172.18.0.1:44946] disconnected.
+1795565483: Client cloudmetry-live-de478067947c [172.18.0.1:56990] disconnected: connection closed by client.
+1795565515: New connection from 172.18.0.1:37648 on port 1883.
+1795565515: New client connected from 172.18.0.1:37648 as cloudmetry-live-80e58532edfa (p4, c1, k60).
+1795565531: New connection from 172.18.0.1:43726 on port 1883.
+1795565531: New client connected from 172.18.0.1:43726 as auto-752890EB-3A4F-E6BF-2806-E2ADFB875264 (p4, c1, k60).
+1795565558: Client auto-752890EB-3A4F-E6BF-2806-E2ADFB875264 [172.18.0.1:43726] disconnected.
+1795565572: Client cloudmetry-live-80e58532edfa [172.18.0.1:37648] disconnected: connection closed by client.
+1795565814: New connection from 172.18.0.1:49100 on port 1883.
+1795565814: New client connected from 172.18.0.1:49100 as auto-8BE720AA-2531-DC11-B2FF-53ED33FEE908 (p4, c1, k30).
+1795565814: Client auto-8BE720AA-2531-DC11-B2FF-53ED33FEE908 [172.18.0.1:49100] disconnected.
+1795565864: New connection from 172.18.0.1:57930 on port 1883.
+1795565864: New client connected from 172.18.0.1:57930 as auto-9C664BD7-486F-43A9-AD87-5331F0EE8457 (p4, c1, k30).
+1795565893: Client auto-9C664BD7-486F-43A9-AD87-5331F0EE8457 [172.18.0.1:57930] disconnected.
+1795566004: New connection from 172.18.0.1:38808 on port 1883.
+1795566004: New client connected from 172.18.0.1:38808 as auto-54294322-8E83-4BAF-5929-B9972328ADAC (p4, c1, k30).
+1795566019: Client auto-54294322-8E83-4BAF-5929-B9972328ADAC [172.18.0.1:38808] disconnected.
+1795566200: New connection from 172.18.0.1:58244 on port 1883.
+1795566200: New client connected from 172.18.0.1:58244 as cloudmetry-live-5b457d55950d (p4, c1, k60).
+1795566211: New connection from 172.18.0.1:35208 on port 1883.
+1795566211: New client connected from 172.18.0.1:35208 as auto-FF69FB62-2738-0888-CAE3-0D21304DD20B (p4, c1, k60).
+1795566385: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795567561: Client auto-FF69FB62-2738-0888-CAE3-0D21304DD20B [172.18.0.1:35208] disconnected.
+1795568064: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.8:56528] disconnected: connection closed by client.
+1795568066: mosquitto version 2.1.2 terminating
+1795568066: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795570067: mosquitto version 2.1.2 starting
+1795570067: Config loaded from /mosquitto/config/mosquitto.conf.
+1795570067: Bridge support available.
+1795570067: Persistence support available.
+1795570067: TLS support available.
+1795570067: TLS-PSK support available.
+1795570067: Websockets support available.
+1795570067: Opening ipv4 listen socket on port 1883.
+1795570067: Opening ipv4 listen socket on port 9001.
+1795570067: mosquitto version 2.1.2 running
+1795570074: New connection from 172.18.0.8:36818 on port 1883.
+1795570074: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795570074: New client connected from 172.18.0.8:36818 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795570158: New connection from 172.18.0.1:49964 on port 1883.
+1795570158: New client connected from 172.18.0.1:49964 as auto-DEBD6BE5-3288-D832-DDBC-08396B010781 (p4, c1, k60).
+1795570158: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795570158: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795570170: New connection from 172.18.0.1:58146 on port 1883.
+1795570170: New client connected from 172.18.0.1:58146 as cloudmetry-live-40bce96b8b8e (p4, c1, k60).
+1795570404: Client auto-DEBD6BE5-3288-D832-DDBC-08396B010781 [172.18.0.1:49964] disconnected.
+1795570702: Client cloudmetry-live-40bce96b8b8e [172.18.0.1:58146] disconnected: connection closed by client.
+1795570717: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.8:36818] disconnected: connection closed by client.
+1795570718: mosquitto version 2.1.2 terminating
+1795570718: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795623577: mosquitto version 2.1.2 starting
+1795623577: Config loaded from /mosquitto/config/mosquitto.conf.
+1795623577: Bridge support available.
+1795623577: Persistence support available.
+1795623577: TLS support available.
+1795623577: TLS-PSK support available.
+1795623577: Websockets support available.
+1795623577: Opening ipv4 listen socket on port 1883.
+1795623577: Opening ipv4 listen socket on port 9001.
+1795623577: mosquitto version 2.1.2 running
+1795623582: New connection from 172.18.0.5:37618 on port 1883.
+1795623582: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795623582: New client connected from 172.18.0.5:37618 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795624225: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.5:37618] disconnected: connection closed by client.
+1795624226: mosquitto version 2.1.2 terminating
+1795624226: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795624261: mosquitto version 2.1.2 starting
+1795624261: Config loaded from /mosquitto/config/mosquitto.conf.
+1795624261: Bridge support available.
+1795624261: Persistence support available.
+1795624261: TLS support available.
+1795624261: TLS-PSK support available.
+1795624261: Websockets support available.
+1795624261: Opening ipv4 listen socket on port 1883.
+1795624261: Opening ipv4 listen socket on port 9001.
+1795624261: mosquitto version 2.1.2 running
+1795624266: New connection from 172.18.0.8:36202 on port 1883.
+1795624266: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795624266: New client connected from 172.18.0.8:36202 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795624331: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.8:36202] disconnected: connection closed by client.
+1795624332: mosquitto version 2.1.2 terminating
+1795624332: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795635963: mosquitto version 2.1.2 starting
+1795635963: Config loaded from /mosquitto/config/mosquitto.conf.
+1795635963: Bridge support available.
+1795635963: Persistence support available.
+1795635963: TLS support available.
+1795635963: TLS-PSK support available.
+1795635963: Websockets support available.
+1795635963: Opening ipv4 listen socket on port 1883.
+1795635963: Opening ipv4 listen socket on port 9001.
+1795635963: mosquitto version 2.1.2 running
+1795635969: New connection from 172.18.0.3:53692 on port 1883.
+1795635969: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795635969: New client connected from 172.18.0.3:53692 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795636352: New connection from 172.18.0.1:60486 on port 1883.
+1795636352: New client connected from 172.18.0.1:60486 as cloudmetry-live-7dc518484bf6 (p4, c1, k60).
+1795636407: New connection from 172.18.0.1:35746 on port 1883.
+1795636408: New client connected from 172.18.0.1:35746 as auto-E5338641-94F2-D15F-D690-C1BCA19F2FE3 (p4, c1, k60).
+1795636408: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795636408: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795636591: mosquitto version 2.1.2 terminating
+1795636591: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795636642: mosquitto version 2.1.2 starting
+1795636642: Config loaded from /mosquitto/config/mosquitto.conf.
+1795636642: Bridge support available.
+1795636642: Persistence support available.
+1795636642: TLS support available.
+1795636642: TLS-PSK support available.
+1795636642: Websockets support available.
+1795636642: Opening ipv4 listen socket on port 1883.
+1795636642: Opening ipv4 listen socket on port 9001.
+1795636642: mosquitto version 2.1.2 running
+1795636645: New connection from 172.18.0.3:47110 on port 1883.
+1795636645: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795636645: New client connected from 172.18.0.3:47110 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795636662: New connection from 172.18.0.1:44926 on port 1883.
+1795636662: New connection from 172.18.0.1:44936 on port 1883.
+1795636662: New client connected from 172.18.0.1:44936 as auto-AC8BAD6E-D412-6F7C-6179-13CA845B3FB2 (p4, c1, k60).
+1795636662: New client connected from 172.18.0.1:44926 as cloudmetry-live-7dc518484bf6 (p4, c1, k60).
+1795636662: Client auto-AC8BAD6E-D412-6F7C-6179-13CA845B3FB2 [172.18.0.1:44936] disconnected: connection closed by client.
+1795636662: Client cloudmetry-live-7dc518484bf6 [172.18.0.1:44926] disconnected: connection closed by client.
+1795636664: New connection from 172.18.0.1:59304 on port 1883.
+1795636664: New connection from 172.18.0.1:59306 on port 1883.
+1795636664: New client connected from 172.18.0.1:59306 as cloudmetry-live-7dc518484bf6 (p4, c1, k60).
+1795636664: New client connected from 172.18.0.1:59304 as auto-DCCEBE1A-59E5-4749-A0CC-CDFF0C92E954 (p4, c1, k60).
+1795636664: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795636664: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795637492: Client auto-DCCEBE1A-59E5-4749-A0CC-CDFF0C92E954 [172.18.0.1:59304] disconnected.
+1795637893: Client cloudmetry-live-7dc518484bf6 [172.18.0.1:59306] disconnected: connection closed by client.
+1795641360: mosquitto version 2.1.2 starting
+1795641360: Config loaded from /mosquitto/config/mosquitto.conf.
+1795641360: Bridge support available.
+1795641360: Persistence support available.
+1795641360: TLS support available.
+1795641360: TLS-PSK support available.
+1795641360: Websockets support available.
+1795641360: Opening ipv4 listen socket on port 1883.
+1795641360: Opening ipv4 listen socket on port 9001.
+1795641360: mosquitto version 2.1.2 running
+1795641362: New connection from 172.18.0.6:33680 on port 1883.
+1795641362: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795641362: New client connected from 172.18.0.6:33680 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795641373: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.6:33680] disconnected: connection closed by client.
+1795641373: mosquitto version 2.1.2 terminating
+1795641373: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795641475: mosquitto version 2.1.2 starting
+1795641475: Config loaded from /mosquitto/config/mosquitto.conf.
+1795641475: Bridge support available.
+1795641475: Persistence support available.
+1795641475: TLS support available.
+1795641475: TLS-PSK support available.
+1795641475: Websockets support available.
+1795641475: Opening ipv4 listen socket on port 1883.
+1795641475: Opening ipv4 listen socket on port 9001.
+1795641475: mosquitto version 2.1.2 running
+1795641481: New connection from 172.18.0.7:56140 on port 1883.
+1795641481: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795641481: New client connected from 172.18.0.7:56140 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795643254: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:56140] disconnected: connection closed by client.
+1795643273: New connection from 172.18.0.1:44482 on port 1883.
+1795643273: New client connected from 172.18.0.1:44482 as auto-A899AFE0-D799-858E-FA20-CD4147F10DF4 (p4, c1, k60).
+1795643274: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795643274: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795643277: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795643294: Client auto-A899AFE0-D799-858E-FA20-CD4147F10DF4 [172.18.0.1:44482] disconnected.
+1795643437: New connection from 172.18.0.7:38518 on port 1883.
+1795643437: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:56140] disconnected: session taken over.
+1795643437: New client connected from 172.18.0.7:38518 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795643631: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:38518] disconnected: connection closed by client.
+1795643647: New connection from 172.18.0.1:40746 on port 1883.
+1795643647: New client connected from 172.18.0.1:40746 as cloudmetry-live-e33534fbd164 (p4, c1, k60).
+1795643687: New connection from 172.18.0.1:37630 on port 1883.
+1795643687: New client connected from 172.18.0.1:37630 as auto-48468FA0-F480-27FC-D0C6-E8664B5FFB9D (p4, c1, k60).
+1795643703: Client auto-48468FA0-F480-27FC-D0C6-E8664B5FFB9D [172.18.0.1:37630] disconnected.
+1795644004: New connection from 172.18.0.1:48358 on port 1883.
+1795644004: New client connected from 172.18.0.1:48358 as auto-6E748619-37E1-3026-4C50-2F30FB69B9E0 (p4, c1, k60).
+1795644023: Client auto-6E748619-37E1-3026-4C50-2F30FB69B9E0 [172.18.0.1:48358] disconnected.
+1795644135: New connection from 172.18.0.1:59722 on port 1883.
+1795644135: New client connected from 172.18.0.1:59722 as auto-55BD4DDD-B80C-94ED-0DD7-57CD76958654 (p4, c1, k60).
+1795644154: Client auto-55BD4DDD-B80C-94ED-0DD7-57CD76958654 [172.18.0.1:59722] disconnected.
+1795644235: New connection from 172.18.0.7:54520 on port 1883.
+1795644235: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:38518] disconnected: session taken over.
+1795644235: New client connected from 172.18.0.7:54520 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795645078: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795646879: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795648601: Client cloudmetry-live-e33534fbd164 [172.18.0.1:40746] disconnected: connection closed by client.
+1795648680: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795650481: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795652282: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795654083: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795655785: New connection from 172.18.0.1:40744 on port 1883.
+1795655785: New client connected from 172.18.0.1:40744 as cloudmetry-live-275df765e6ca (p4, c1, k60).
+1795655884: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795656209: Client cloudmetry-live-275df765e6ca [172.18.0.1:40744] disconnected: connection closed by client.
+1795656225: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:54520] disconnected: connection closed by client.
+1795656226: mosquitto version 2.1.2 terminating
+1795656226: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795694297: mosquitto version 2.1.2 starting
+1795694297: Config loaded from /mosquitto/config/mosquitto.conf.
+1795694297: Bridge support available.
+1795694297: Persistence support available.
+1795694297: TLS support available.
+1795694297: TLS-PSK support available.
+1795694297: Websockets support available.
+1795694297: Opening ipv4 listen socket on port 1883.
+1795694297: Opening ipv4 listen socket on port 9001.
+1795694297: mosquitto version 2.1.2 running
+1795694302: New connection from 172.18.0.5:40470 on port 1883.
+1795694302: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1795694302: New client connected from 172.18.0.5:40470 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795696098: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795696603: New connection from 172.18.0.1:46674 on port 1883.
+1795696603: New client connected from 172.18.0.1:46674 as cloudmetry-live-6f1c21e079d6 (p4, c1, k60).
+1795697899: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795699700: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795701501: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795701578: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.5:40470] disconnected: connection closed by client.
+1795701620: New connection from 172.18.0.1:55738 on port 1883.
+1795701620: New client connected from 172.18.0.1:55738 as auto-1854B0B8-0A6A-93F1-0583-7CD2B26C6B10 (p4, c1, k60).
+1795701620: Outgoing messages are being dropped for client cloudmetry-redpanda-connect.
+1795701620: Outgoing messages are being dropped for client cloudmetry-redpanda-connect-dev.
+1795701639: Client auto-1854B0B8-0A6A-93F1-0583-7CD2B26C6B10 [172.18.0.1:55738] disconnected.
+1795702259: New connection from 172.18.0.1:54488 on port 1883.
+1795702259: New client connected from 172.18.0.1:54488 as auto-8AF7F12F-CC60-C478-6350-A9638C6D64E2 (p4, c1, k60).
+1795702278: Client auto-8AF7F12F-CC60-C478-6350-A9638C6D64E2 [172.18.0.1:54488] disconnected.
+1795702304: New connection from 172.18.0.1:42962 on port 1883.
+1795702304: New client connected from 172.18.0.1:42962 as auto-A31530C6-FB9B-788E-BD9C-F8ED58962655 (p4, c1, k60).
+1795702323: Client auto-A31530C6-FB9B-788E-BD9C-F8ED58962655 [172.18.0.1:42962] disconnected.
+1795702457: New connection from 172.18.0.1:54644 on port 1883.
+1795702457: New client connected from 172.18.0.1:54644 as auto-95505ED3-520B-5223-C4B3-0E4E2DC2AEB8 (p4, c1, k60).
+1795702476: Client auto-95505ED3-520B-5223-C4B3-0E4E2DC2AEB8 [172.18.0.1:54644] disconnected.
+1795702608: New connection from 172.18.0.5:59100 on port 1883.
+1795702608: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.5:40470] disconnected: session taken over.
+1795702608: New client connected from 172.18.0.5:59100 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1795703302: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795705103: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795706904: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795708705: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795710506: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795712307: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795714108: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795715909: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795717710: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795719511: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795721312: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795723113: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795724914: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795726715: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795728553: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795730354: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795732155: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795737125: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795738926: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1795740333: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.5:59100] disconnected: connection closed by client.
+1795740334: mosquitto version 2.1.2 terminating
+1795740334: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796575869: mosquitto version 2.1.2 starting
+1796575869: Config loaded from /mosquitto/config/mosquitto.conf.
+1796575869: Bridge support available.
+1796575869: Persistence support available.
+1796575869: TLS support available.
+1796575869: TLS-PSK support available.
+1796575869: Websockets support available.
+1796575869: Opening ipv4 listen socket on port 1883.
+1796575869: Opening ipv4 listen socket on port 9001.
+1796575869: mosquitto version 2.1.2 running
+1796575875: New connection from 172.18.0.7:49414 on port 1883.
+1796575875: Client cloudmetry-redpanda-connect-dev-2 [(null):0] disconnected: session taken over.
+1796575875: New client connected from 172.18.0.7:49414 as cloudmetry-redpanda-connect-dev-2 (p4, c0, k30).
+1796577442: New connection from 172.18.0.1:58616 on port 1883.
+1796577442: New client connected from 172.18.0.1:58616 as cloudmetry-live-1445c62c42c7 (p4, c1, k60).
+1796577672: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796579473: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796581274: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796583074: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796584876: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796586676: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796588478: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1796588839: Client cloudmetry-live-1445c62c42c7 [172.18.0.1:58616] disconnected: connection closed by client.
+1796588856: Client cloudmetry-redpanda-connect-dev-2 [172.18.0.7:49414] disconnected: connection closed by client.
+1796588857: mosquitto version 2.1.2 terminating
+1796588857: Saving in-memory database to /mosquitto/data//mosquitto.db.

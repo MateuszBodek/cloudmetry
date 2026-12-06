@@ -1,10 +1,15 @@
 import unittest
 
+import numpy as np
+import pandas as pd
+
 from dashboard.analytics import (
     acceleration_record,
     acceleration_records,
     format_drive_duration,
 )
+from dashboard.data import load_error_codes
+from dashboard.ui import codes_for_drive, drive_label, error_code_occurrences
 
 
 class AccelerationRecordTests(unittest.TestCase):
@@ -62,3 +67,115 @@ class DriveDurationFormatTests(unittest.TestCase):
 
     def test_missing_duration_is_displayed_gracefully(self) -> None:
         self.assertEqual(format_drive_duration(None), "Brak danych")
+
+
+class DriveErrorCodeTests(unittest.TestCase):
+    def test_drive_label_uses_the_recalculated_warning_count(self) -> None:
+        row = pd.Series(
+            {
+                "start_timestamp": pd.Timestamp("2026-10-31T00:05:34Z"),
+                "duration_seconds": 1105,
+                "total_distance_km": 6.9,
+                "driving_style_category": "Mixed Street",
+                "boost_weather_class": "Standard Atmosphere",
+                "total_warnings_delta": 3,
+            }
+        )
+
+        label = drive_label("drive-id", {"drive-id": row})
+
+        self.assertIn("ostrzeżenia: 3", label)
+        self.assertNotIn("11,906", label)
+
+    def test_decoded_codes_include_descriptions_from_the_current_seed(self) -> None:
+        code_table = load_error_codes()
+        row = pd.Series({"error_codes": np.array([6037, 9002, 9004, 9351])})
+
+        decoded = codes_for_drive(row, code_table)
+
+        self.assertEqual(len(decoded), 4)
+        self.assertTrue(decoded["code_description_pl"].notna().all())
+        self.assertTrue(decoded["code_description_pl"].str.len().gt(0).all())
+
+    def test_occurrences_count_warning_activations_not_sample_rows(self) -> None:
+        telemetry = pd.DataFrame(
+            {
+                "sampled_at": pd.date_range("2026-01-01", periods=8, freq="s"),
+                "source_time_s": range(8),
+                "warning_last": [0, 6037, 6037, None, 6037, 6037, 9002, 9002],
+                "warning_counter": [0, 1, 1, None, 0, 1, 2, 2],
+                "ign_cut_code": [0, 0, 0, 0, 0, 0, 4, 4],
+            }
+        )
+
+        occurrences = error_code_occurrences(telemetry).set_index("raw_code_id")
+
+        self.assertEqual(occurrences.loc[6037, "occurrence_count"], 2)
+        self.assertEqual(occurrences.loc[6037, "warning_occurrence_count"], 2)
+        self.assertEqual(occurrences["warning_occurrence_count"].sum(), 3)
+        self.assertEqual(
+            occurrences.loc[6037, "first_warning_timestamp"],
+            pd.Timestamp(telemetry.loc[1, "sampled_at"], tz="UTC"),
+        )
+        self.assertEqual(occurrences.loc[6037, "time_after_drive_start_s"], 1.0)
+        self.assertEqual(occurrences.loc[9002, "occurrence_count"], 1)
+        self.assertEqual(occurrences.loc[9002, "time_after_drive_start_s"], 6.0)
+        self.assertEqual(occurrences.loc[4, "occurrence_count"], 1)
+        self.assertEqual(occurrences.loc[4, "time_after_drive_start_s"], 6.0)
+
+    def test_decoded_warning_table_includes_occurrence_and_timestamp(self) -> None:
+        telemetry = pd.DataFrame(
+            {
+                "sampled_at": pd.to_datetime(
+                    ["2026-01-01T10:00:00Z", "2026-01-01T10:00:01Z"]
+                ),
+                "source_time_s": [0, 1],
+                "warning_last": [6037, 6037],
+                "warning_counter": [1, 1],
+            }
+        )
+        occurrences = error_code_occurrences(telemetry)
+        decoded = codes_for_drive(
+            pd.Series({"error_codes": np.array([6037])}),
+            load_error_codes(),
+            occurrences,
+        )
+
+        self.assertEqual(decoded.loc[0, "occurrence_count"], 1)
+        self.assertEqual(
+            decoded.loc[0, "first_warning_timestamp"],
+            telemetry.loc[0, "sampled_at"],
+        )
+        self.assertEqual(decoded.loc[0, "time_after_drive_start_s"], 0.0)
+
+    def test_summary_timestamp_string_is_normalized_to_utc(self) -> None:
+        timestamp = "2026-10-30T23:05:49.593419+00:00"
+        row = pd.Series(
+            {
+                "first_warning_code_key": 6037,
+                "first_warning_timestamp": timestamp,
+            }
+        )
+        code_table = pd.DataFrame(
+            {"raw_code_id": [6037], "code_name": ["Test warning"]}
+        )
+
+        decoded = codes_for_drive(row, code_table)
+
+        self.assertEqual(
+            decoded.loc[0, "first_warning_timestamp"],
+            pd.Timestamp(timestamp),
+        )
+
+    def test_decodes_codes_returned_as_numpy_array(self) -> None:
+        row = pd.Series({"error_codes": np.array([4, 17, 29])})
+        code_table = pd.DataFrame(
+            {
+                "raw_code_id": [4, 17, 29],
+                "code_name": ["Code 4", "Code 17", "Code 29"],
+            }
+        )
+
+        decoded = codes_for_drive(row, code_table)
+
+        self.assertEqual(decoded["raw_code_id"].tolist(), [4, 17, 29])

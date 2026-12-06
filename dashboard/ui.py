@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -112,6 +113,8 @@ FIELD_LABELS = {
     "max_boost_output_pct": "Maks. wyjście sterowania boostem (%)",
     "max_wastegate_pos_pct": "Maks. pozycja wastegate (%)",
     "total_warnings_delta": "Nowe ostrzeżenia",
+    "occurrence_count": "Liczba wystąpień",
+    "first_warning_timestamp": "Pierwsze wystąpienie",
     "trigger_errors_delta": "Błędy triggera",
     "total_spark_cuts_delta": "Odcięcia iskry",
     "total_fuel_cuts_delta": "Odcięcia paliwa",
@@ -202,8 +205,20 @@ def field_table(row: pd.Series, fields: Iterable[str], title: str) -> None:
                     digits=(
                         4
                         if field == "wot_imu_accel_index_g_per_bar"
-                        else None
-                        if field == "total_fuel_consumed_l"
+                        else 0
+                        if field
+                        in {
+                            "total_warnings_delta",
+                            "trigger_errors_delta",
+                            "total_spark_cuts_delta",
+                            "total_fuel_cuts_delta",
+                            "rev_limit_events_count",
+                            "overcharge_canceled_delta",
+                            "overdwell_not_scheduled_delta",
+                            "ignition_undercharge_warnings_delta",
+                            "ignition_overcharge_warnings_delta",
+                            "knock_events_delta_count",
+                        }
                         else 2
                     ),
                 )
@@ -360,13 +375,119 @@ def drive_label(drive_id: str, drives_by_id: dict[str, pd.Series]) -> str:
     )
 
 
-def codes_for_drive(row: pd.Series, code_table: pd.DataFrame) -> pd.DataFrame:
+def error_code_occurrences(telemetry: pd.DataFrame) -> pd.DataFrame:
+    columns = [
+        "raw_code_id",
+        "occurrence_count",
+        "warning_occurrence_count",
+        "first_warning_timestamp",
+        "time_after_drive_start_s",
+    ]
+    if telemetry.empty:
+        return pd.DataFrame(columns=columns)
+
+    ordered = telemetry.copy()
+    if "sampled_at" in ordered:
+        ordered["_sampled_at_order"] = pd.to_datetime(
+            ordered["sampled_at"], errors="coerce", utc=True
+        )
+        sort_columns = ["_sampled_at_order"]
+        if "source_time_s" in ordered:
+            sort_columns.append("source_time_s")
+        ordered = ordered.sort_values(sort_columns, kind="stable", na_position="last")
+    elif "source_time_s" in ordered:
+        ordered = ordered.sort_values("source_time_s", kind="stable")
+
+    event_frames = []
+    if "warning_last" in ordered:
+        codes = pd.to_numeric(ordered["warning_last"], errors="coerce")
+        previous_codes = codes.ffill().shift()
+        warning_events = codes.gt(0) & (
+            previous_codes.isna() | codes.ne(previous_codes)
+        )
+        if "warning_counter" in ordered:
+            counters = pd.to_numeric(ordered["warning_counter"], errors="coerce")
+            previous_counters = counters.ffill().shift()
+            warning_events |= (
+                codes.gt(0) & codes.eq(previous_codes) & counters.gt(previous_counters)
+            )
+        if warning_events.any():
+            warning_rows = pd.DataFrame(
+                {
+                    "raw_code_id": codes.loc[warning_events].astype(int),
+                    "event_type": "warning",
+                    "first_warning_timestamp": ordered.loc[
+                        warning_events, "_sampled_at_order"
+                    ]
+                    if "_sampled_at_order" in ordered
+                    else None,
+                }
+            )
+            event_frames.append(warning_rows)
+
+    for field in ("stop_engine_code", "ign_cut_code", "fuel_cut_code"):
+        if field not in ordered:
+            continue
+        codes = pd.to_numeric(ordered[field], errors="coerce")
+        previous_codes = codes.ffill().shift()
+        cut_events = codes.gt(0) & (previous_codes.isna() | codes.ne(previous_codes))
+        if cut_events.any():
+            event_frames.append(
+                pd.DataFrame(
+                    {
+                        "raw_code_id": codes.loc[cut_events].astype(int),
+                        "event_type": "cut",
+                        "first_warning_timestamp": ordered.loc[
+                            cut_events, "_sampled_at_order"
+                        ]
+                        if "_sampled_at_order" in ordered
+                        else None,
+                    }
+                )
+            )
+
+    if not event_frames:
+        return pd.DataFrame(columns=columns)
+
+    events = pd.concat(event_frames, ignore_index=True)
+    occurrences = (
+        events.groupby("raw_code_id", as_index=False)
+        .agg(
+            occurrence_count=("raw_code_id", "size"),
+            warning_occurrence_count=(
+                "event_type",
+                lambda event_types: event_types.eq("warning").sum(),
+            ),
+            first_warning_timestamp=("first_warning_timestamp", "min"),
+        )
+        .sort_values("raw_code_id", kind="stable")
+    )
+    occurrences["first_warning_timestamp"] = pd.to_datetime(
+        occurrences["first_warning_timestamp"], errors="coerce", utc=True
+    )
+    if "_sampled_at_order" in ordered:
+        drive_start = ordered["_sampled_at_order"].min()
+        occurrences["time_after_drive_start_s"] = (
+            occurrences["first_warning_timestamp"] - drive_start
+        ).dt.total_seconds()
+    else:
+        occurrences["time_after_drive_start_s"] = float("nan")
+    return occurrences[columns]
+
+
+def codes_for_drive(
+    row: pd.Series,
+    code_table: pd.DataFrame,
+    occurrences: pd.DataFrame | None = None,
+) -> pd.DataFrame:
     codes: set[int] = set()
     listed = row_value(row, "error_codes", [])
-    if isinstance(listed, (list, tuple, set)):
+    if pd.api.types.is_list_like(listed) and not isinstance(listed, (str, bytes, dict)):
         for code in listed:
             if not is_missing(code):
                 codes.add(int(code))
+    if occurrences is not None and "raw_code_id" in occurrences:
+        codes.update(int(code) for code in occurrences["raw_code_id"].dropna().tolist())
     key_fields = (
         "first_warning_code_key",
         "last_warning_code_key",
@@ -387,6 +508,8 @@ def codes_for_drive(row: pd.Series, code_table: pd.DataFrame) -> pd.DataFrame:
                 "code_description_pl",
                 "severity_level",
                 "first_warning_timestamp",
+                "occurrence_count",
+                "time_after_drive_start_s",
             ]
         )
     if "raw_code_id" not in code_table.columns:
@@ -404,12 +527,66 @@ def codes_for_drive(row: pd.Series, code_table: pd.DataFrame) -> pd.DataFrame:
             ignore_index=True,
         )
     decoded = decoded.drop_duplicates(subset=["raw_code_id"])
-    decoded["first_warning_timestamp"] = None
+    decoded["first_warning_timestamp"] = pd.Series(
+        pd.NaT, index=decoded.index, dtype="datetime64[ns, UTC]"
+    )
     warning_code = row_value(row, "first_warning_code_key")
     if not is_missing(warning_code) and "first_warning_timestamp" in row.index:
         decoded.loc[
             decoded["raw_code_id"] == int(warning_code), "first_warning_timestamp"
-        ] = row["first_warning_timestamp"]
+        ] = pd.to_datetime(row["first_warning_timestamp"], errors="coerce", utc=True)
+    if occurrences is not None and "raw_code_id" in occurrences:
+        occurrence_fields = [
+            field
+            for field in (
+                "raw_code_id",
+                "occurrence_count",
+                "warning_occurrence_count",
+                "first_warning_timestamp",
+                "time_after_drive_start_s",
+            )
+            if field in occurrences
+        ]
+        decoded = (
+            decoded.rename(
+                columns={"first_warning_timestamp": "summary_first_warning_timestamp"}
+            )
+            .drop(
+                columns=[
+                    field
+                    for field in ("occurrence_count", "warning_occurrence_count")
+                    if field in decoded
+                ]
+            )
+            .merge(
+                occurrences[occurrence_fields].rename(
+                    columns={
+                        "first_warning_timestamp": "telemetry_first_warning_timestamp"
+                    }
+                ),
+                on="raw_code_id",
+                how="left",
+            )
+        )
+        decoded["first_warning_timestamp"] = decoded[
+            "telemetry_first_warning_timestamp"
+        ].combine_first(decoded["summary_first_warning_timestamp"])
+        decoded = decoded.drop(
+            columns=[
+                "telemetry_first_warning_timestamp",
+                "summary_first_warning_timestamp",
+            ]
+        )
+    if "occurrence_count" not in decoded:
+        decoded["occurrence_count"] = 0
+    else:
+        decoded["occurrence_count"] = decoded["occurrence_count"].fillna(0).astype(int)
+    if "warning_occurrence_count" not in decoded:
+        decoded["warning_occurrence_count"] = 0
+    else:
+        decoded["warning_occurrence_count"] = (
+            decoded["warning_occurrence_count"].fillna(0).astype(int)
+        )
     return decoded
 
 
@@ -450,8 +627,10 @@ def records_across_drives(
 
 def navigate_to_drive(drive_id: str) -> None:
     st.session_state["selected_drive_id"] = drive_id
+    st.session_state["drive_explorer_mode"] = "detail"
     st.session_state["section_nav"] = "Moje Przejazdy"
 
 
 def navigate_to_drive_list() -> None:
+    st.session_state["drive_explorer_mode"] = "list"
     st.session_state["section_nav"] = "Moje Przejazdy"

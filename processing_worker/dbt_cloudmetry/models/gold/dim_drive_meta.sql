@@ -22,6 +22,7 @@ WITH drive_stats AS (
         MIN(sampled_at_ts) AS start_timestamp,
         MAX(sampled_at_ts) AS end_timestamp,
         MAX(elapsed_drive_time_s) AS duration_seconds,
+        MAX(cumulative_drive_distance_km) AS total_distance_km,
         ARG_MAX(speed_source_mode, sampled_at_ts) AS speed_telemetry_mode
     FROM (
         SELECT
@@ -30,6 +31,7 @@ WITH drive_stats AS (
             event_date,
             TRY_CAST(sampled_at AS TIMESTAMPTZ) AS sampled_at_ts,
             elapsed_drive_time_s,
+            cumulative_drive_distance_km,
             speed_source_mode
         FROM delta_scan('{{ var("gold_telemetry_uri") }}')
     )
@@ -60,6 +62,8 @@ SELECT
         ELSE 'Long Session (>45 min)'
     END AS trip_duration_category,
     duration_seconds < 300 AS is_repark_or_micro_trip_flag,
+    duration_seconds >= 300 AND total_distance_km >= 0.5
+        AS is_valid_analytical_drive_flag,
     CASE speed_telemetry_mode
         WHEN 'DUAL_ACTIVE' THEN 'Dual Sensor (ECU VSS + GPS)'
         WHEN 'GPS_ONLY' THEN 'GPS Speed Only (ECU VSS=0)'

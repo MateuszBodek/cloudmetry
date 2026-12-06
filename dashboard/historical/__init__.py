@@ -1,1 +1,1 @@
-"""Historical vehicle and drive analysis views."""
+"""Historical vehicle and drive analysis views"""

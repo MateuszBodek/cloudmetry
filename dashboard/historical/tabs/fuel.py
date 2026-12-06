@@ -1,3 +1,4 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -5,13 +6,28 @@ import streamlit as st
 from dashboard.ui import chart_info, field_table, line_chart
 
 
+def _render_afr_health(row: pd.Series) -> None:
+    status = row.get("afr_tuning_health_band")
+    st.markdown("### Kondycja strojenia AFR")
+    if not isinstance(status, str) or not status.strip():
+        st.info("Brak danych o kondycji strojenia AFR.")
+    elif status.startswith("Well Tuned"):
+        st.success(status)
+    elif status.startswith("Moderate Correction"):
+        st.warning(status)
+    elif status.startswith("Needs Retune"):
+        st.error(status)
+    else:
+        st.info(status)
+
+
 def render_fuel_tab(row: pd.Series, telemetry: pd.DataFrame) -> None:
+    _render_afr_health(row)
     field_table(
         row,
         [
             "consumption_band",
             "driving_style_category",
-            "afr_tuning_health_band",
             "total_fuel_consumed_l",
             "total_fuel_consumed_g",
             "avg_fuel_consumption_l_100km",

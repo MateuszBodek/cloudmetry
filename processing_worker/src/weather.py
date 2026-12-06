@@ -1,22 +1,24 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pyarrow as pa
 import requests
+from deltalake import DeltaTable
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .config import Settings, create_duckdb_connection
-from .delta_ops import merge_delta
+from .delta_ops import is_delta_table, merge_delta
 
 LOGGER = logging.getLogger("processing_worker")
 WEATHER_URL = "https://archive-api.open-meteo.com/v1/archive"
 RECENT_WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 WARSAW_TIMEZONE = ZoneInfo("Europe/Warsaw")
+TODAY_WEATHER_CACHE_TTL = timedelta(minutes=60)
 WEATHER_KEYS = ["lat_grid", "lon_grid", "hour_bucket"]
 
 
@@ -138,6 +140,7 @@ def fetch_weather(
         )
 
     keys = list(weather_by_key)
+    fetched_at = datetime.now(UTC)
     return pa.table(
         {
             "lat_grid": pa.array([key[0] for key in keys], type=pa.float64()),
@@ -157,6 +160,9 @@ def fetch_weather(
             ),
             "wind_speed_10m": pa.array(
                 [weather_by_key[key][4] for key in keys], type=pa.float64()
+            ),
+            "fetched_at": pa.array(
+                [fetched_at] * len(keys), type=pa.timestamp("us", tz="UTC")
             ),
         }
     )
@@ -217,8 +223,132 @@ def _gps_locations(bronze_files: list[str], settings: Settings) -> pa.Table:
         connection.close()
 
 
+def _cached_weather_dates(
+    locations: pa.Table, settings: Settings, now: datetime | None = None
+) -> set[tuple[float, float, date]]:
+    if not locations.num_rows or not is_delta_table(settings.weather_table, settings):
+        return set()
+
+    if now is None:
+        now_utc = datetime.now(UTC)
+    elif now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now must be timezone-aware")
+    else:
+        now_utc = now.astimezone(UTC)
+    today = now_utc.astimezone(WARSAW_TIMEZONE).date()
+
+    cached_weather = DeltaTable(
+        settings.weather_table, storage_options=settings.delta_storage_options
+    )
+    cached_dataset = cached_weather.to_pyarrow_dataset()
+    has_fetched_at = "fetched_at" in cached_dataset.schema.names
+    connection = create_duckdb_connection(settings)
+    try:
+        connection.register("cached_weather", cached_dataset)
+        connection.register("requested_locations", locations)
+        if has_fetched_at:
+            query = """
+            SELECT
+                requested.lat_grid,
+                requested.lon_grid,
+                CAST(cached.hour_bucket AS DATE) AS local_date,
+                MAX(cached.fetched_at) AS max_fetched_at
+            FROM cached_weather AS cached
+            INNER JOIN requested_locations AS requested
+              ON cached.lat_grid = requested.lat_grid
+             AND cached.lon_grid = requested.lon_grid
+             AND CAST(cached.hour_bucket AS DATE)
+                 BETWEEN requested.min_date AND requested.max_date
+            GROUP BY
+                requested.lat_grid,
+                requested.lon_grid,
+                CAST(cached.hour_bucket AS DATE)
+            """
+        else:
+            query = """
+            SELECT DISTINCT
+                requested.lat_grid,
+                requested.lon_grid,
+                CAST(cached.hour_bucket AS DATE) AS local_date,
+                NULL AS max_fetched_at
+            FROM cached_weather AS cached
+            INNER JOIN requested_locations AS requested
+              ON cached.lat_grid = requested.lat_grid
+             AND cached.lon_grid = requested.lon_grid
+             AND CAST(cached.hour_bucket AS DATE)
+                 BETWEEN requested.min_date AND requested.max_date
+            """
+        rows = connection.execute(query).fetchall()
+    finally:
+        connection.close()
+
+    cached_dates = set()
+    for latitude, longitude, local_date, max_fetched_at in rows:
+        key = (float(latitude), float(longitude), local_date)
+        if local_date < today:
+            cached_dates.add(key)
+        elif local_date == today and max_fetched_at is not None:
+            if max_fetched_at.tzinfo is None:
+                max_fetched_at = max_fetched_at.replace(tzinfo=UTC)
+            else:
+                max_fetched_at = max_fetched_at.astimezone(UTC)
+            if now_utc - max_fetched_at < TODAY_WEATHER_CACHE_TTL:
+                cached_dates.add(key)
+
+    return cached_dates
+
+
+def _missing_weather_ranges(
+    locations: pa.Table, cached_dates: set[tuple[float, float, date]]
+) -> pa.Table:
+    missing_ranges = []
+    for location in locations.to_pylist():
+        latitude = float(location["lat_grid"])
+        longitude = float(location["lon_grid"])
+        first_date = location["min_date"]
+        last_date = location["max_date"]
+        if isinstance(first_date, datetime):
+            first_date = first_date.date()
+        if isinstance(last_date, datetime):
+            last_date = last_date.date()
+
+        current_date = first_date
+        while current_date <= last_date:
+            if (latitude, longitude, current_date) in cached_dates:
+                current_date += timedelta(days=1)
+                continue
+
+            range_start = current_date
+            while (
+                current_date <= last_date
+                and (latitude, longitude, current_date) not in cached_dates
+            ):
+                current_date += timedelta(days=1)
+            missing_ranges.append(
+                {
+                    "lat_grid": latitude,
+                    "lon_grid": longitude,
+                    "min_date": range_start,
+                    "max_date": current_date - timedelta(days=1),
+                }
+            )
+
+    return pa.Table.from_pylist(missing_ranges, schema=locations.schema)
+
+
 def enrich_weather_for_batch(bronze_files: list[str], settings: Settings) -> None:
     locations = _gps_locations(bronze_files, settings)
+    if not locations.num_rows:
+        LOGGER.info("No GPS locations found for weather enrichment")
+        return
+
+    locations = _missing_weather_ranges(
+        locations, _cached_weather_dates(locations, settings)
+    )
+    if not locations.num_rows:
+        LOGGER.info("Weather is already cached for all requested location/date ranges")
+        return
+
     session = create_weather_session(settings)
     try:
         weather = fetch_weather(locations, settings, session)

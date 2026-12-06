@@ -1,13 +1,21 @@
+# [AI-assisted: GitHub Copilot | reviewed & modified by author]
 import pandas as pd
 import streamlit as st
 
-from dashboard.ui import codes_for_drive, field_table, line_chart
+from dashboard.analytics import format_drive_duration
+from dashboard.ui import (
+    codes_for_drive,
+    error_code_occurrences,
+    field_table,
+    line_chart,
+)
 
 
 def render_diagnostics_tab(
     row: pd.Series, telemetry: pd.DataFrame, code_table: pd.DataFrame
 ) -> None:
-    decoded = codes_for_drive(row, code_table)
+    occurrences = error_code_occurrences(telemetry)
+    decoded = codes_for_drive(row, code_table, occurrences)
     st.markdown("**Dekoder błędów i odcięć rusEFI**")
     if decoded.empty:
         st.info("Nie zarejestrowano kodów błędów ani odcięć.")
@@ -19,14 +27,33 @@ def render_diagnostics_tab(
             "code_description_pl",
             "severity_level",
             "first_warning_timestamp",
+            "occurrence_count",
         ]
+        decoded["Czas od startu"] = decoded["time_after_drive_start_s"].map(
+            lambda seconds: (
+                "Brak danych"
+                if pd.isna(seconds)
+                else format_drive_duration(float(seconds))
+            )
+        )
+        preferred.append("Czas od startu")
         st.dataframe(
             decoded[[field for field in preferred if field in decoded]],
             hide_index=True,
             width="stretch",
         )
+    diagnostics_row = row.copy()
+    warning_codes = (
+        pd.to_numeric(telemetry["warning_last"], errors="coerce")
+        if "warning_last" in telemetry
+        else pd.Series(dtype=float)
+    )
+    if warning_codes.notna().any():
+        diagnostics_row["total_warnings_delta"] = int(
+            occurrences["warning_occurrence_count"].sum()
+        )
     field_table(
-        row,
+        diagnostics_row,
         [
             "total_warnings_delta",
             "trigger_errors_delta",

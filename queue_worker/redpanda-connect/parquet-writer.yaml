@@ -14,7 +14,7 @@ output:
     content_type: application/vnd.apache.parquet
     endpoint: http://seaweedfs:8333
     force_path_style_urls: true
-    region: us-east-1
+    region: eu-central-1
     credentials:
       id: cloudmetry-local-access
       secret: cloudmetry-local-secret-key-change-this

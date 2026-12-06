@@ -2,24 +2,134 @@ import csv
 import json
 import math
 import re
+import sqlite3
 import threading
 import time
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 import paho.mqtt.client as mqtt
+from paho.mqtt.enums import CallbackAPIVersion
+from paho.mqtt.properties import Properties
+from paho.mqtt.reasoncodes import ReasonCode
+
+from common.src.logger import logger
 
 GPS_SAMPLE_PERIOD_SECONDS = 0.05
 ACCELEROMETER_GROUP_SIZE = 5
+DEFAULT_BUFFER_PATH = (
+    Path(__file__).resolve().parents[1] / "data" / "edge_buffer.sqlite3"
+)
+BUFFER_DRAIN_TIMEOUT_SECONDS = 2.0
+MAX_INFLIGHT_PUBLISHES = 20
 CORE_TELEMETRY_COLUMNS_PATH = (
     Path(__file__).resolve().parents[1] / "data" / "core_telemetry_columns.txt"
 )
 
+BufferedFrame = tuple[int, str, str]
+
+
+class EdgeBuffer:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+        with self._connect() as connection:
+            connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS buffered_frames (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    topic TEXT NOT NULL,
+                    payload TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        connection = sqlite3.connect(self.path, timeout=5.0)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
+    def enqueue(self, topic: str, payload: str) -> int:
+        created_at = datetime.now(UTC).isoformat()
+        with self._lock, self._connect() as connection:
+            cursor = connection.execute(
+                """
+                INSERT INTO buffered_frames (topic, payload, created_at)
+                VALUES (?, ?, ?)
+                """,
+                (topic, payload, created_at),
+            )
+            if cursor.lastrowid is None:
+                raise RuntimeError("SQLite did not return a buffered frame ID")
+            return cursor.lastrowid
+
+    def peek_batch(self, limit: int = 100, after_id: int = 0) -> list[BufferedFrame]:
+        if limit < 1:
+            raise ValueError("limit must be at least 1")
+        with self._lock, self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, topic, payload
+                FROM buffered_frames
+                WHERE id > ?
+                ORDER BY id
+                LIMIT ?
+                """,
+                (after_id, limit),
+            ).fetchall()
+        return [(int(row[0]), str(row[1]), str(row[2])) for row in rows]
+
+    def remove_ids(self, ids: Sequence[int]) -> None:
+        if not ids:
+            return
+        with self._lock, self._connect() as connection:
+            connection.executemany(
+                "DELETE FROM buffered_frames WHERE id = ?",
+                ((frame_id,) for frame_id in ids),
+            )
+
+    def count(self) -> int:
+        with self._lock, self._connect() as connection:
+            row = connection.execute("SELECT COUNT(*) FROM buffered_frames").fetchone()
+        return int(row[0]) if row is not None else 0
+
+
+def _remove_outer_line_quotes(line: str) -> str:
+    content = line.rstrip("\r\n")
+    if not content.startswith('"') or not content.endswith('"') or "\t" not in content:
+        return line
+
+    index = 1
+    while index < len(content) - 1:
+        if content[index] == '"':
+            if content[index + 1] == '"':
+                index += 2
+                continue
+            return line
+        index += 1
+
+    return content[1:-1] + line[len(content) :]
+
 
 class TelemetryEmulator:
-    def __init__(self, csv_path):
+    def __init__(
+        self, csv_path: str | Path, buffer_path: str | Path | None = None
+    ) -> None:
         self.csv_path = Path(csv_path)
+        self.buffer = EdgeBuffer(
+            buffer_path if buffer_path is not None else DEFAULT_BUFFER_PATH
+        )
         data_dir = self.csv_path.parent
         self.gps_path = data_dir / "Location.csv"
         if not self.gps_path.exists():
@@ -29,10 +139,20 @@ class TelemetryEmulator:
             self.accelerometer_path = data_dir / "accelerometer.csv"
         self.is_running = False
         self._stop_event = threading.Event()
+        self._playback_complete = threading.Event()
+        self._flush_wakeup = threading.Event()
+        self._is_mqtt_connected = threading.Event()
+        self._shutdown_event = threading.Event()
+        self._connection_state_lock = threading.Lock()
+        self._buffering_logged = False
+        self._publish_warning_logged = False
         self.vehicle_id = "test-01"
         self.drive_id = None
         self.topic_root = f"cloudmetry/vehicle/{self.vehicle_id}"
-        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+        self.client = mqtt.Client(CallbackAPIVersion.VERSION2)
+        self.client.max_inflight_messages_set(MAX_INFLIGHT_PUBLISHES)
+        self.client.on_connect = self._on_mqtt_connect
+        self.client.on_disconnect = self._on_mqtt_disconnect
         self._playback_start: float | None = None
         self._sampled_at_start: datetime | None = None
 
@@ -40,7 +160,14 @@ class TelemetryEmulator:
         self.drive_id = str(uuid4())
         self.is_running = True
         self._stop_event.clear()
-        self.client.connect("127.0.0.1", 1883, keepalive=60)
+        self._playback_complete.clear()
+        self._flush_wakeup.clear()
+        self._shutdown_event.clear()
+        self._is_mqtt_connected.clear()
+        try:
+            self.client.connect_async("127.0.0.1", 1883, keepalive=60)
+        except OSError as error:
+            self._mark_mqtt_disconnected(str(error))
         self.client.loop_start()
         self._playback_start = time.monotonic()
         self._sampled_at_start = datetime.now(UTC)
@@ -56,6 +183,18 @@ class TelemetryEmulator:
             ),
         )
         errors = []
+
+        def flush_buffer():
+            try:
+                self._flush_buffer_worker()
+            except Exception as error:
+                errors.append(error)
+                self._stop_event.set()
+
+        flush_worker = threading.Thread(
+            target=flush_buffer,
+            name="telemetry-buffer-flush",
+        )
 
         def publish_stream(stream_name, read_samples):
             try:
@@ -74,25 +213,34 @@ class TelemetryEmulator:
         ]
 
         try:
+            flush_worker.start()
             for worker in workers:
                 worker.start()
             while any(worker.is_alive() for worker in workers):
                 for worker in workers:
                     worker.join(timeout=0.05)
+            self._playback_complete.set()
+            self._flush_wakeup.set()
+            flush_worker.join(timeout=BUFFER_DRAIN_TIMEOUT_SECONDS + 1.0)
             if errors:
                 raise errors[0]
         finally:
             self.is_running = False
+            self._playback_complete.set()
             self._stop_event.set()
+            self._flush_wakeup.set()
             for worker in workers:
                 if worker.ident is not None:
                     worker.join()
-            self.client.loop_stop()
+            if flush_worker.ident is not None:
+                flush_worker.join()
+            self._shutdown_event.set()
             self.client.disconnect()
+            self.client.loop_stop()
 
     def _read_telemetry_samples(self):
         core_columns = [
-            line.strip()
+            line.strip().strip('"')
             for line in CORE_TELEMETRY_COLUMNS_PATH.read_text(
                 encoding="utf-8"
             ).splitlines()
@@ -109,7 +257,10 @@ class TelemetryEmulator:
             )
 
         with self.csv_path.open(mode="r", encoding="utf-8-sig", newline="") as file:
-            reader = csv.reader(file, delimiter="\t")
+            reader = csv.reader(
+                (_remove_outer_line_quotes(line) for line in file),
+                delimiter="\t",
+            )
             headers = next(reader, [])
             units = next(reader, [])
             if not headers:
@@ -394,20 +545,150 @@ class TelemetryEmulator:
 
     def _send_frame(self, stream_name, data):
         message = json.dumps(data)
-        result = self.client.publish(
-            f"{self.topic_root}/{stream_name}",
-            message,
-            qos=1,
-            retain=False,
-        )
+        topic = f"{self.topic_root}/{stream_name}"
 
-        if result.rc != mqtt.MQTT_ERR_SUCCESS:
-            raise RuntimeError(f"Nie udało się wysłać MQTT: {result.rc}")
-        result.wait_for_publish(timeout=10)
-        if not result.is_published():
-            raise RuntimeError("Przekroczenie czasu wysyłania MQTT")
+        self.buffer.enqueue(topic, message)
+        if not self._is_mqtt_connected.is_set():
+            self._mark_mqtt_disconnected("broker is not connected")
+
+        self._flush_wakeup.set()
+
+    def _on_mqtt_connect(
+        self,
+        _client: mqtt.Client,
+        _userdata: Any,
+        _flags: Any,
+        reason_code: ReasonCode,
+        _properties: Properties | None,
+    ) -> None:
+        if reason_code != 0:
+            self._mark_mqtt_disconnected(f"connection refused: {reason_code}")
+            return
+
+        self._is_mqtt_connected.set()
+        with self._connection_state_lock:
+            was_buffering = self._buffering_logged
+            self._buffering_logged = False
+            self._publish_warning_logged = False
+        if was_buffering:
+            logger.info("MQTT connection restored; resuming buffered frame delivery")
+        self._flush_wakeup.set()
+
+    def _on_mqtt_disconnect(
+        self,
+        _client: mqtt.Client,
+        _userdata: Any,
+        _disconnect_flags: Any,
+        reason_code: ReasonCode,
+        _properties: Properties | None,
+    ) -> None:
+        if self._shutdown_event.is_set():
+            self._is_mqtt_connected.clear()
+            return
+        self._mark_mqtt_disconnected(f"disconnected: {reason_code}")
+
+    def _mark_mqtt_disconnected(self, reason: str) -> None:
+        self._is_mqtt_connected.clear()
+        with self._connection_state_lock:
+            if not self._buffering_logged:
+                logger.warning(
+                    "MQTT unavailable ({}); buffering telemetry in SQLite",
+                    reason,
+                )
+                self._buffering_logged = True
+        self._flush_wakeup.set()
+
+    def _handle_publish_error(self, result_code: int) -> None:
+        if result_code == mqtt.MQTT_ERR_NO_CONN:
+            self._mark_mqtt_disconnected(f"publish failed: {result_code}")
+        else:
+            self._log_publish_failure(f"MQTT error {result_code}")
+
+    def _log_publish_failure(self, message: str) -> None:
+        with self._connection_state_lock:
+            if not self._publish_warning_logged:
+                logger.warning(
+                    "MQTT publish failed; keeping telemetry in SQLite: {}",
+                    message,
+                )
+                self._publish_warning_logged = True
+
+    def _clear_publish_warning(self) -> None:
+        with self._connection_state_lock:
+            self._publish_warning_logged = False
+
+    def _flush_buffer_worker(self) -> None:
+        drain_deadline = None
+        synced_frames = 0
+        last_submitted_id = 0
+        pending: dict[int, mqtt.MQTTMessageInfo] = {}
+
+        while not self._stop_event.is_set():
+            if self._is_mqtt_connected.is_set():
+                completed_ids = [
+                    frame_id
+                    for frame_id, result in pending.items()
+                    if result.is_published()
+                ]
+                if completed_ids:
+                    self.buffer.remove_ids(completed_ids)
+                    for frame_id in completed_ids:
+                        del pending[frame_id]
+                    synced_frames += len(completed_ids)
+                    self._clear_publish_warning()
+
+                available_slots = MAX_INFLIGHT_PUBLISHES - len(pending)
+                if available_slots > 0:
+                    batch = self.buffer.peek_batch(
+                        limit=available_slots,
+                        after_id=last_submitted_id,
+                    )
+                    for frame_id, topic, payload in batch:
+                        if not self._is_mqtt_connected.is_set():
+                            break
+                        try:
+                            result = self.client.publish(
+                                topic,
+                                payload,
+                                qos=1,
+                                retain=False,
+                            )
+                        except (OSError, RuntimeError, ValueError) as error:
+                            self._log_publish_failure(str(error))
+                            break
+                        if result.rc != mqtt.MQTT_ERR_SUCCESS:
+                            self._handle_publish_error(result.rc)
+                            break
+                        pending[frame_id] = result
+                        last_submitted_id = frame_id
+
+                if self.buffer.count() == 0 and not pending and synced_frames:
+                    logger.info(
+                        "Synchronized {} buffered MQTT frame(s)",
+                        synced_frames,
+                    )
+                    synced_frames = 0
+            else:
+                pending.clear()
+                last_submitted_id = 0
+
+            if self._playback_complete.is_set():
+                if drain_deadline is None:
+                    drain_deadline = time.monotonic() + BUFFER_DRAIN_TIMEOUT_SECONDS
+                if (
+                    (self.buffer.count() == 0 and not pending)
+                    or time.monotonic() >= drain_deadline
+                ):
+                    break
+
+            self._flush_wakeup.wait(timeout=0.01)
+            self._flush_wakeup.clear()
+
+        if synced_frames:
+            logger.info("Synchronized {} buffered MQTT frame(s)", synced_frames)
 
     def stop_engine(self):
         self.is_running = False
         self._stop_event.set()
-        print("Emulacja zatrzymana")
+        self._flush_wakeup.set()
+        logger.info("Emulacja zatrzymana")

@@ -23,6 +23,44 @@ WITH telemetry AS (
     SELECT *
     FROM delta_scan('{{ var("gold_telemetry_uri") }}')
 ),
+warning_event_steps AS (
+    SELECT
+        vehicle_id,
+        drive_id,
+        sampled_at,
+        source_time_s,
+        warning_last,
+        warning_counter,
+        LAST_VALUE(warning_last IGNORE NULLS) OVER (
+            PARTITION BY vehicle_id, drive_id
+            ORDER BY sampled_at, source_time_s
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+        ) AS previous_warning_code,
+        LAST_VALUE(warning_counter IGNORE NULLS) OVER (
+            PARTITION BY vehicle_id, drive_id
+            ORDER BY sampled_at, source_time_s
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+        ) AS previous_warning_count
+    FROM telemetry
+),
+warning_events AS (
+    SELECT vehicle_id, drive_id, warning_last
+    FROM warning_event_steps
+    WHERE warning_last > 0
+      AND (
+          previous_warning_code IS NULL
+          OR warning_last <> previous_warning_code
+          OR warning_counter > previous_warning_count
+      )
+),
+warning_metrics AS (
+    SELECT
+        vehicle_id,
+        drive_id,
+        COUNT(*) AS total_warnings_delta
+    FROM warning_events
+    GROUP BY vehicle_id, drive_id
+),
 warmup_cutoffs AS (
     SELECT
         vehicle_id,
@@ -133,6 +171,9 @@ drive_metrics AS (
         MAX(sampled_at) AS end_timestamp,
         MAX(elapsed_drive_time_s) AS duration_seconds,
         MAX(cumulative_drive_distance_km) AS total_distance_km,
+        COUNT(*) FILTER (
+            WHERE is_weather_fresh AND weather_temp_c IS NOT NULL
+        ) * 100.0 / NULLIF(COUNT(*), 0) AS weather_data_coverage_pct,
         MAX(fuel_total_consumed) - MIN(fuel_total_consumed)
             AS total_fuel_consumed_g,
         (MAX(fuel_total_consumed) - MIN(fuel_total_consumed)) / 750.0
@@ -159,7 +200,6 @@ drive_metrics AS (
                 FILTER (WHERE fuel_cut_code > 0)
         ))) AS error_codes,
         MIN(sampled_at) FILTER (WHERE warning_last > 0) AS first_warning_timestamp,
-        MAX(warning_counter) - MIN(warning_counter) AS total_warnings_delta,
         MAX(trigger_error_counter) - MIN(trigger_error_counter)
             AS trigger_errors_delta,
         COALESCE(SUM(dt_s) FILTER (WHERE rev_limit_active = 1), 0.0)
@@ -251,15 +291,6 @@ drive_metrics AS (
             WHERE is_low_oil_pressure_for_rpm
               AND ABS(imu_lateral_accel_g) >= 0.35
         ) AS oil_starvation_in_cornering_samples_count,
-        CASE
-            WHEN COALESCE(
-                SUM(dt_s) FILTER (WHERE is_low_oil_pressure_for_rpm),
-                0.0
-            ) >= 0.15
-              OR COUNT(*) FILTER (WHERE is_low_oil_pressure_for_rpm) >= 3
-                THEN TRUE
-            ELSE FALSE
-        END AS low_oil_pressure_damage_risk_flag,
         AVG(oil_pressure / 100.0) FILTER (
             WHERE is_active_engine_window
               AND rpm >= 650
@@ -494,6 +525,7 @@ drive_with_dimensions AS (
         weather_metrics.total_precipitation_mm,
         weather_metrics.avg_ambient_temp_c,
         weather_metrics.avg_wind_speed_ms,
+        warning_metrics.total_warnings_delta,
         CAST(CASE
             WHEN EXISTS (
                 SELECT 1 FROM {{ ref('rusefi_error_codes') }} e
@@ -539,6 +571,7 @@ drive_with_dimensions AS (
     LEFT JOIN delta_scan('{{ var("gold_dim_thermal_profile_uri") }}')
         AS dim_thermal_profile USING (vehicle_id, drive_id)
     LEFT JOIN weather_metrics USING (vehicle_id, drive_id)
+    LEFT JOIN warning_metrics USING (vehicle_id, drive_id)
 )
 SELECT
     drive_id,
@@ -554,14 +587,7 @@ SELECT
     dominant_fuel_cut_key,
     error_codes,
     duration_seconds,
-    duration_seconds < 300 AS is_repark_or_micro_trip_flag,
-    duration_seconds >= 300 AND total_distance_km >= 0.5
-        AS is_valid_analytical_drive_flag,
     total_distance_km,
-    COALESCE(start_clt_c >= 85, FALSE) AS started_warm_clt_85c_flag,
-    COALESCE(start_oil_temp_c >= 82, FALSE) AS started_warm_oil_82c_flag,
-    COALESCE(max_clt_c >= 85, FALSE) AS reached_clt_85c_flag,
-    COALESCE(max_oil_temp_c >= 82, FALSE) AS reached_oil_82c_flag,
     CASE
         WHEN start_clt_c >= 85 THEN 0.0
         WHEN max_clt_c >= 85 THEN first_clt_85_time_s
@@ -703,7 +729,6 @@ SELECT
     low_oil_pressure_samples_count,
     low_oil_pressure_duration_s,
     oil_starvation_in_cornering_samples_count,
-    low_oil_pressure_damage_risk_flag,
     min_batt_v,
     avg_batt_v,
     max_batt_v,
@@ -737,7 +762,8 @@ SELECT
     avg_baro_pressure_kpa,
     total_precipitation_mm,
     avg_wind_speed_ms,
-    total_warnings_delta,
+    weather_data_coverage_pct,
+    COALESCE(total_warnings_delta, 0) AS total_warnings_delta,
     first_warning_timestamp,
     trigger_errors_delta,
     rev_limit_active_duration_s,

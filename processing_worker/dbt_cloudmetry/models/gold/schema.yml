@@ -24,7 +24,7 @@ models:
       - name: weather_sample_age_seconds
         description: Seconds between the accelerometer sample and matched weather hour.
       - name: is_weather_fresh
-        description: True when the matched weather hour is no more than 1800 seconds old.
+        description: True when the matched weather hour is within 7200 seconds of the accelerometer sample.
       - name: effective_speed_kmh
         description: Per-drive speed fusion using fresh GPS speed with ECU fallback.
       - name: x_g
@@ -103,6 +103,8 @@ models:
                 field: error_code_key
       - name: error_codes
         description: Sorted distinct positive rusEFI warning, stop-engine, ignition-cut, and fuel-cut codes observed during the drive.
+      - name: total_warnings_delta
+        description: Number of observed warning activations, counted when the last warning code changes or the active-warning count increases.
       - name: wot_duration_seconds
         description: Sum of clamped sample intervals for clean WOT samples.
       - name: total_fuel_consumed_g
@@ -111,6 +113,8 @@ models:
         description: Fuel-counter delta converted to liters using 750 grams per liter.
       - name: avg_fuel_consumption_l_100km
         description: Measured or integrated fuel volume per 100 kilometers.
+      - name: weather_data_coverage_pct
+        description: Share of accelerometer samples with non-null weather temperature no more than 7200 seconds away.
       - name: avg_fuel_flow_gps
         description: Average rusEFI fuel flow in grams per second.
       - name: avg_fuel_flow_lph
@@ -147,8 +151,6 @@ models:
         description: Sum of clamped sample intervals for samples below the RPM-dependent pressure target.
       - name: oil_starvation_in_cornering_samples_count
         description: Count of low-pressure samples with absolute lateral acceleration of at least 0.35 g.
-      - name: low_oil_pressure_damage_risk_flag
-        description: True when low-pressure samples total at least 0.15 seconds or occur at least three times.
       - name: min_batt_v
         description: Minimum battery voltage above 5 V while engine speed is at least 500 RPM.
       - name: avg_batt_v
@@ -219,6 +221,10 @@ models:
       - name: drive_id
         tests:
           - not_null
+      - name: is_repark_or_micro_trip_flag
+        description: True when the drive lasts less than 300 seconds.
+      - name: is_valid_analytical_drive_flag
+        description: True when the drive lasts at least 300 seconds and covers at least 0.5 km.
 
   - name: dim_weather_conditions
     description: Per-drive ambient conditions and boost-weather classification.
@@ -227,6 +233,8 @@ models:
         tests:
           - not_null
           - unique
+      - name: has_reliable_weather_data_flag
+        description: True when at least 80% of accelerometer samples have non-null weather temperature no more than 7200 seconds away.
 
   - name: dim_fuel_profile
     description: Per-drive fuel consumption, driving-style, and trim-health profile.
@@ -243,6 +251,16 @@ models:
         tests:
           - not_null
           - unique
+      - name: low_oil_pressure_damage_risk_flag
+        description: True when low-pressure samples total at least 0.15 seconds or occur at least three times.
+      - name: started_warm_clt_85c_flag
+        description: True when coolant temperature is at least 85 C at the start of the drive.
+      - name: started_warm_oil_82c_flag
+        description: True when oil temperature is at least 82 C at the start of the drive.
+      - name: reached_clt_85c_flag
+        description: True when coolant temperature reaches at least 85 C during the drive.
+      - name: reached_oil_82c_flag
+        description: True when oil temperature reaches at least 82 C during the drive.
 
 seeds:
   - name: rusefi_error_codes
